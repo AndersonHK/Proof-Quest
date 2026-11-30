@@ -2,7 +2,7 @@
 
 Extract this entire folder into a writable location. This edition includes the Python source, Fable artwork, Help, schemas and original demonstration dataset. It does not include Python, Qt binaries, or private course material.
 
-Use **64-bit Python 3.9–3.13** and the pinned PySide6 dependency. Python 3.11 or 3.12 is a practical choice for a new environment. The PySide6 6.8.3 wheels support Windows x64, macOS 12+ on Intel/Apple Silicon, Linux x64 with glibc 2.28+, and Linux ARM64 with glibc 2.39+. A desktop graphical session and audio output are needed for those features. Other architectures, 32-bit systems, musl Linux and Windows ARM64 do not have a native wheel in this pinned release. See the [official release files](https://pypi.org/project/PySide6/6.8.3/#files).
+Use **64-bit Python 3.14** and the pinned PySide6 dependency. PySide6 6.12.0 supplies wheels for Windows x64 and ARM64, macOS 14+ on Intel and Apple Silicon, Linux x64 (glibc 2.34+), and Linux ARM64 (glibc 2.39+). A desktop graphical session and audio output are needed for those features. See the [official release files](https://pypi.org/project/PySide6/6.12.0/#files).
 
 ## macOS or Linux
 
@@ -19,12 +19,11 @@ On Linux, your distribution may require its Python venv package and Qt/X11/Wayla
 ## Windows
 
 ```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe Src\app.py
+python -m pip install -r requirements.txt
+python Src\app.py
 ```
 
-Use the Python version you installed if it differs from 3.12. These commands install dependencies only into this folder's environment.
+Run these commands with Python 3.14. An existing compatible virtual environment also works.
 
 ## Using and updating the app
 

@@ -1,8 +1,10 @@
 # Current release validation
 
-Version 0.4.12 provides the Windows portable ZIP, per-user Windows MSI, and Python-source ZIP listed in [Distribution editions](../Dist/README.md). All contain the original demo and public resources only. Personal settings, history, source pages, course datasets, transcripts and recordings remain external. Detailed receipts, screenshots and build logs stay in ignored `Out/`.
+Version 0.4.13 provides the Windows portable ZIP, per-user Windows MSI, and Python-source ZIP listed in [Distribution editions](../Dist/README.md). All contain the original demo and public resources only. Personal settings, history, source pages, course datasets, transcripts and recordings remain external. Detailed receipts, screenshots and build logs stay in ignored `Out/`.
 
 ## Automated checks
+
+For 0.4.13, all 91 tests passed on Windows x64 with Python 3.14.10 and PySide6 6.12.0, including the MSI table and payload test using `python-msilib` 0.7.3. All three editions built, and the packaged demo passed a startup smoke test. The detailed behavioral probes below are the earlier validation baseline.
 
 The 91-test suite covers dataset/schema validation, answer sampling and formatting, attempted-only grading, persistence, dataset switching, Help, Unicode content, packaging boundaries, narration controls, transcript headings and word mapping, Fable's animation/dialogue, and UI layout.
 

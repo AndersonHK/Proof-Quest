@@ -48,7 +48,7 @@ Speed changes briefly pause an active stream, set the new rate, then resume from
 
 ## Installer and Python editions
 
-The full Windows pipeline uses 64-bit Python 3.9–3.12. `Scripts/build_msi.py` uses Windows' cabinet/installer APIs through standard-library `msilib`; Python 3.13 removed that module. No WiX install or dependency download occurs during a build. Run `python Scripts/build_msi.py` to rebuild only the installer from the audited portable ZIP.
+Use Windows x64 and Python 3.14 for the full build. Install `requirements-dev.txt` before building. On Python 3.13 and later, `python-msilib` supplies the MSI and cabinet APIs used by `Scripts/build_msi.py`. Run `python Scripts/build_msi.py` to rebuild the installer from the audited portable ZIP.
 
 The MSI is per-user under LocalAppData/Programs/ProofQuest, with normal Installed apps removal. The welcome dialog offers **Add a Start menu shortcut**, checked by default. For unattended installs, pass `NOSHORTCUT=1` to skip it. Its stable UpgradeCode identifies this product family; ProductCode changes with the three-part VERSION, and component GUIDs derive from stable paths. Older products are removed inside the upgrade transaction before installing new files, supporting rollback. Newer installed versions block downgrades. Files use HKCU component registration; there are no elevated custom actions. The MSI deliberately omits the portable demo INI: the application creates its own settings and selects the bundled demo on first launch. INI/history are not installer-managed, so repair, upgrade and uninstall preserve them. Close the app before maintenance. A package rebuilt with the same version is a repair, not a new upgrade; increment VERSION for releases.
 

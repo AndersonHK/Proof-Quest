@@ -4,3 +4,4 @@ pyinstaller==6.16.0
 pyinstaller-hooks-contrib==2026.8
 jsonschema==4.25.1
 black==25.1.0
+python-msilib==0.7.3; sys_platform == "win32" and python_version >= "3.13"

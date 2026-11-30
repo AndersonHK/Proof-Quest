@@ -18,14 +18,13 @@ The [exam timer](Docs/User-Guide.md#exam-time) counts focused-window activity an
 
 ## Develop
 
-Use Windows x64 and Python 3.9–3.12 to build all distributions. The MSI builder uses the Windows standard-library `msilib`, which was removed in Python 3.13. Running the Python edition supports Python 3.9–3.13 where PySide6 6.8.3 supplies wheels. From the repository root:
+Use Windows x64 and Python 3.14 to build all distributions. The pinned build dependencies supply `python-msilib` on Python 3.13 and later. The Python edition runs on 64-bit Python where PySide6 6.12 provides wheels.
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.venv\Scripts\python.exe Src\app.py
-.venv\Scripts\python.exe -m pytest Tests -q
-.venv\Scripts\python.exe Scripts\build.py
+python -m pip install -r requirements-dev.txt
+python Src\app.py
+python -m pytest Tests -q
+python Scripts\build.py
 ```
 
 The build script does not install dependencies. [Build and validation](Docs/Development.md) describes the reproducible packaging and smoke checks. [Dataset format](Docs/Dataset-Format.md) defines the JSON contracts and includes guidance for generating material from another book.

@@ -8,9 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Scripts"))
 from build_msi import build_msi, identity, inspect_msi, rows
 
 
-@pytest.mark.skipif(
-    os.name != "nt" or sys.version_info >= (3, 13), reason="Windows msilib builder"
-)
+@pytest.mark.skipif(os.name != "nt", reason="Windows Installer builder")
 def test_msi_has_stable_upgrade_identity_and_does_not_own_user_data(tmp_path):
     import msilib
 

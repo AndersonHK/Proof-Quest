@@ -1,4 +1,4 @@
-"""Build a per-user x64 MSI using Windows Python 3.9-3.12's standard msilib."""
+"""Build a per-user x64 MSI through the Windows Installer APIs."""
 
 import argparse
 import gc
@@ -30,12 +30,12 @@ def identifier(prefix, name):
 
 def msi_api():
     if os.name != "nt" or struct.calcsize("P") != 8:
-        raise RuntimeError("MSI builds require 64-bit Windows Python 3.9-3.12.")
+        raise RuntimeError("MSI builds require 64-bit Windows Python.")
     try:
         import msilib
     except ImportError as error:
         raise RuntimeError(
-            "Use Windows Python 3.9-3.12 for MSI builds (msilib)."
+            "Install requirements-dev.txt to provide python-msilib on Python 3.13 or later."
         ) from error
     return msilib
 

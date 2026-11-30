@@ -8,7 +8,7 @@ All three editions include the app, Fable artwork, Help, and the original sample
 |---|---|---|
 | [ProofQuest-win-x64.msi](ProofQuest-win-x64.msi) | Windows installation with a Start-menu shortcut and standard uninstall | Windows 10/11 x64; no Python installation |
 | [ProofQuest-win-x64.zip](ProofQuest-win-x64.zip) | A portable Windows copy you can keep in a writable folder | Windows 10/11 x64; no Python installation |
-| [ProofQuest-python.zip](ProofQuest-python.zip) | Running from Python on macOS, Linux, or Windows | 64-bit Python 3.9–3.13 and a supported PySide6 platform |
+| [ProofQuest-python.zip](ProofQuest-python.zip) | Running from Python on macOS, Linux, or Windows | 64-bit Python 3.14 and a supported PySide6 platform |
 
 ## Windows installer
 
@@ -24,8 +24,8 @@ Extract the complete `ProofQuest` folder, then run `ProofQuest.exe`. Keep `_inte
 
 ## Python ZIP
 
-Extract it and follow its `README.md` to create a virtual environment, install `requirements.txt`, and run `Src/app.py`. Dependency installation needs internet access. The ZIP contains source and resources; it does not bundle a Python interpreter or platform-specific Qt binaries.
+Extract it and follow its `README.md` to install `requirements.txt` and run `Src/app.py`. Dependency installation needs internet access. The ZIP contains source and resources and uses your Python installation.
 
-The pinned [PySide6 6.8.3 release](https://pypi.org/project/PySide6/6.8.3/#files) supplies wheels for Windows x64, macOS 12+ Intel/Apple Silicon, Linux x64 (glibc 2.28+), and Linux ARM64 (glibc 2.39+). There is no native wheel for every CPU/OS combination, including 32-bit systems and Windows ARM64. macOS/Linux runtime testing is still outstanding; current executable validation is on Windows.
+The pinned [PySide6 6.12.0 release](https://pypi.org/project/PySide6/6.12.0/#files) supplies wheels for Windows x64 and ARM64, macOS 14+ on Intel and Apple Silicon, Linux x64 (glibc 2.34+) and Linux ARM64 (glibc 2.39+). Runtime validation is on Windows x64.
 
 Use **Select new dataset** for your course material and **Help** for practice and playback instructions. Build and validation details are in the repository's [development guide](../Docs/Development.md).
