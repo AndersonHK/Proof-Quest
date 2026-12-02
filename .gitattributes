@@ -8,3 +8,5 @@
 *.pyd binary
 *.ico binary
 *.zip binary
+*.deb binary
+*.gz binary

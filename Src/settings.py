@@ -1,4 +1,4 @@
-"""Portable settings: always beside the executable, never inside its bundle."""
+"""User settings and history paths for portable and installed launches."""
 
 import configparser
 import json
@@ -23,10 +23,23 @@ def resources_directory():
     )
 
 
+def _xdg_directory(variable, default):
+    path = Path(os.environ.get(variable, ""))
+    if not path.is_absolute():
+        path = Path.home() / default
+    return path / "proofquest"
+
+
 class Settings:
-    def __init__(self, home=None):
-        self.home = Path(home or app_directory())
+    def __init__(self, home=None, *, installed=False):
+        if home is None and installed and sys.platform == "linux":
+            self.home = _xdg_directory("XDG_CONFIG_HOME", ".config")
+            state_home = _xdg_directory("XDG_STATE_HOME", ".local/state")
+        else:
+            self.home = Path(home or app_directory())
+            state_home = self.home
         self.path = self.home / "proofquest.ini"
+        self.history_root = state_home / "Logs"
         self.config = configparser.ConfigParser(interpolation=None)
         if self.path.exists():
             try:

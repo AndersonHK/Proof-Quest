@@ -6,19 +6,19 @@ Fable, the violet fox, is the study companion. The interface uses violet actions
 
 ## Run
 
-Download from [GitHub Releases](https://github.com/AndersonHK/Proof-Quest/releases/latest). Choose an edition in [Dist/README.md](Dist/README.md): a Windows MSI installer, a portable Windows ZIP, or a Python-source ZIP for supported macOS/Linux/Windows systems. For the portable Windows edition, download [Dist/ProofQuest-win-x64.zip](Dist/ProofQuest-win-x64.zip), extract it completely, and run `ProofQuest/ProofQuest.exe`. The ZIP contains everything needed, including the demo and its default INI. Keep `_internal` beside the EXE. Python is not required to run the packaged app.
+See [Distribution editions](Dist/README.md) for Windows and Linux package options and the Python edition for supported Windows, macOS, and Linux systems. Published downloads are on [GitHub Releases](https://github.com/AndersonHK/Proof-Quest/releases/latest). For a portable Windows copy, extract [ProofQuest-win-x64.zip](Dist/ProofQuest-win-x64.zip) and run `ProofQuest/ProofQuest.exe`. Keep its `_internal` folder beside the executable. Native packages include the Python runtime.
 
-For personal use and local testing in this repository, run `python Scripts/install_local.py`, then open `Local/ProofQuest/ProofQuest.exe`. `Local/` is Git-ignored. Updating that installation preserves your settings and practice history. `Dist/` contains the three shareable packages and their README, and is tracked.
+For personal use and local testing on Windows, run `python Scripts/install_local.py`, then open `Local/ProofQuest/ProofQuest.exe`. Git ignores `Local/`, and updates preserve your settings and practice history.
 
 Click **Select new dataset** and choose its `dataset.json`. The **Help** button explains practice, grading, playback, and dataset selection. Each edition includes a small original demo. Private course datasets are external and ignored by Git.
 
-The selected dataset, window dimensions, chapter filters, run mode, volume, playback speed, and playback position are saved in `proofquest.ini` beside the executable. Run the app from a writable folder. Practice history is stored in adjacent `Logs/`, separately for each dataset.
+The selected dataset, window dimensions, chapter filters, run mode, volume, playback speed, and playback position are saved in `proofquest.ini`. On Windows and in portable editions, settings and the `Logs/` history directory are beside the executable. The Linux Debian package keeps them in your XDG config and state directories. Keep portable copies in a writable folder.
 
 The [exam timer](Docs/User-Guide.md#exam-time) counts focused-window activity and supports explicit pause/resume across tabs. Fable’s reserved space keeps the notification card stable during grading and review.
 
 ## Develop
 
-Use Windows x64 and Python 3.14 to build all distributions. The pinned build dependencies supply `python-msilib` on Python 3.13 and later. The Python edition runs on 64-bit Python where PySide6 6.12 provides wheels.
+Use Python 3.14 and the pinned build dependencies. Build the Windows packages on Windows x64 and the Linux packages on native Linux. The Python edition runs on 64-bit Python where PySide6 6.12 provides wheels.
 
 ```powershell
 python -m pip install -r requirements-dev.txt
@@ -27,7 +27,7 @@ python -m pytest Tests -q
 python Scripts\build.py
 ```
 
-The build script does not install dependencies. [Build and validation](Docs/Development.md) describes the reproducible packaging and smoke checks. [Dataset format](Docs/Dataset-Format.md) defines the JSON contracts and includes guidance for generating material from another book.
+On Linux, build the portable tarball and Debian package with `python3.14 Scripts/build_linux.py` using the pinned build requirements. See [Build and validation](Docs/Development.md) for the build baseline and smoke checks. [Dataset format](Docs/Dataset-Format.md) defines the JSON contracts and includes guidance for generating material from another book.
 
 | Directory | Purpose |
 |---|---|
@@ -37,12 +37,12 @@ The build script does not install dependencies. [Build and validation](Docs/Deve
 | `Tests/`, `Scripts/` | Regression tests, build and validation tools |
 | `Assets/Fable/` | Approved fox artwork, animation poses, and generation prompts |
 | `Docs/` | Indexed current documentation |
-| `Dist/` | Windows ZIP/MSI, Python-source ZIP, and edition-selection README |
-| `Local/ProofQuest/` | Ignored personal installation and local testing runtime |
+| `Dist/` | Public distribution packages and edition-selection README |
+| `Local/ProofQuest/` | Ignored Windows personal installation and local testing runtime |
 | `Datasets/`, `Private/` | Ignored private educational inputs and derived material |
 | `Out/` | Ignored build intermediates, test receipts, screenshots |
 
-See [AGENTS.md](AGENTS.md) for contributor instructions and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for runtime provenance. The executable is an unsigned local build; release evidence is in [Validation](Docs/Validation.md).
+See [AGENTS.md](AGENTS.md) for contributor instructions, [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for runtime provenance, and [Validation](Docs/Validation.md) for release evidence.
 
 ## License
 

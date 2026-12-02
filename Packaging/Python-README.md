@@ -9,12 +9,12 @@ Use **64-bit Python 3.14** and the pinned PySide6 dependency. PySide6 6.12.0 sup
 Open a terminal in this extracted folder:
 
 ```sh
-python3 -m venv .venv
+python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python Src/app.py
 ```
 
-On Linux, your distribution may require its Python venv package and Qt/X11/Wayland system libraries. Dependency installation needs internet access. macOS and Linux runtime behavior has not yet been tested by this project.
+On Linux, your distribution may require its Python venv package and Qt/X11/Wayland system libraries. Dependency installation needs internet access. See the repository's [validation record](https://github.com/AndersonHK/Proof-Quest/blob/main/Docs/Validation.md) for platform coverage.
 
 ## Windows
 

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Proof Quest
+Comment=Study with randomized exams and narrated transcripts
+Exec=proofquest
+Icon=proofquest
+Terminal=false
+Categories=Education;

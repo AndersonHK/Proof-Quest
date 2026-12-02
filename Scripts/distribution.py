@@ -24,6 +24,21 @@ DEMO_SETTINGS = (
     "playback_rate = 1\n"
     "follow_narration = true\n"
 )
+PUBLIC_TEXT_EXTENSIONS = {".py", ".md", ".json", ".txt", ".desktop"}
+PUBLIC_TEXT_PATHS = {
+    "LICENSE",
+    "VERSION",
+    "Packaging/Linux/proofquest",
+    "Packaging/Linux/copyright",
+}
+
+
+def canonical_public_bytes(name, data):
+    """Apply the repository's LF text policy without modifying binary bytes."""
+    path = PurePosixPath(name)
+    if path.suffix.lower() in PUBLIC_TEXT_EXTENSIONS or str(path) in PUBLIC_TEXT_PATHS:
+        return data.replace(b"\r\n", b"\n")
+    return data
 
 
 def write_demo_settings(folder):

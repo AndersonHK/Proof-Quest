@@ -102,7 +102,7 @@ class Trainer(QMainWindow):
         self.setMinimumSize(980, 700)
         self.setWindowIcon(QIcon(str(ROOT / "Assets" / "Fable" / "application.ico")))
         self.bank = dataset.bank
-        self.user_dir = self.settings.home / "Logs" / dataset.history_key
+        self.user_dir = self.settings.history_root / dataset.history_key
         self.history = History(self.user_dir / "practice.sqlite3")
         self.exam = None
         self.answers = {}
@@ -1085,7 +1085,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", type=Path)
     parser.add_argument(
-        "--home", type=Path, help="Override portable settings/log directory for testing"
+        "--home", type=Path, help="Use one directory for settings and practice history"
+    )
+    parser.add_argument(
+        "--installed",
+        action="store_true",
+        help="Use per-user XDG directories for an installed Linux package",
     )
     parser.add_argument(
         "--smoke-test",
@@ -1099,11 +1104,13 @@ def main():
     )
     args = parser.parse_args()
     app = QApplication(sys.argv)
+    if sys.platform == "linux" and args.installed:
+        app.setDesktopFileName("proofquest")
     configure_fonts(app)
     app.setStyle("Fusion")
     app.setStyleSheet(STYLE)
     try:
-        settings = Settings(args.home)
+        settings = Settings(args.home, installed=args.installed)
         path = (
             args.dataset
             or settings.dataset_path()

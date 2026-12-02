@@ -10,7 +10,7 @@ Animation renders at 30 fps with timed pose holds, intermediate eye/mug poses, a
 
 ## Environment and checks
 
-Use an isolated environment and the pinned requirements. Setup commands in the root README are explicitly invoked installation steps; builds and tests do not change system packages or settings.
+Use Python 3.14 with the pinned requirements in the shared development environment or an existing virtual environment. The dependency setup commands are explicit. Builds and tests leave system packages and settings alone.
 
 ```powershell
 .venv\Scripts\python.exe -m pytest Tests -q
@@ -24,11 +24,11 @@ Use [Question curation](Question-Curation.md) and `Scripts/audit_choices.py` whe
 
 Tests use synthetic data and temporary histories. They cover pool sampling, grading, log resumption, invalid dataset rejection, many chapters, long Unicode text, supplementary-character highlighting, search, and settings round trips. The release smoke test runs the compiled executable on the original demo in an isolated home directory, produces a grading receipt, and exits. A separate private-dataset smoke test may validate real playback without adding private material to Git.
 
-## Build output
+## Windows build and smoke test
 
 PyInstaller stages a Windows x64 bundle under ignored `Out/Package/ProofQuest/`. A native Qt icon packager writes 16–256-pixel fox ICO frames, embedded in the EXE and used by the window. Windows uses an explicit Fable app identity; the local installer refreshes only this app’s shell entries. The build then produces `Dist/ProofQuest-win-x64.zip`, `Dist/ProofQuest-win-x64.msi`, and `Dist/ProofQuest-python.zip`. The portable Windows ZIP’s top-level `ProofQuest/` folder contains the EXE, shared runtime libraries, original demo, Help, notices, manifest, and a public `proofquest.ini` selecting `_internal/Examples/Demo/dataset.json`. Private dataset roots and personal settings are never build inputs.
 
-All three packages and `Dist/README.md` are tracked. Personal usage and local testing happen in ignored `Local/ProofQuest/`, deployed by `Scripts/install_local.py`. Build metadata and relative source hashes are inside the ZIP; absolute local paths and raw task logs do not belong in public documentation.
+`Dist/` holds the release packages and edition guide. On Windows, personal use and local testing happen in ignored `Local/ProofQuest/`, deployed by `Scripts/install_local.py`. The ZIP records build metadata and relative source hashes. Keep absolute local paths and raw task logs out of public documentation.
 
 The installer verifies the ZIP before extracting it into temporary ignored staging, then updates managed runtime files. An existing local INI and `Logs/` are preserved. The installer refuses to replace a running EXE. Builds do not modify the personal installation until the install script is invoked.
 
@@ -46,21 +46,58 @@ Smoke playback is muted by default. Add `--audible-audio` for an intentional spe
 
 Speed changes briefly pause an active stream, set the new rate, then resume from its current position. This avoids a reproduced native Windows backend failure where a live rate change silences output while the clock advances. Paused/stopped playback stays paused/stopped; reselecting the current speed does nothing. The sequence is synchronous so a later user pause cannot be overridden by a queued resume. Volume, mute and output-device selection are preserved. When validating rate changes, measure Windows audio-session output as well as position advancement; the packaged smoke test checks transport continuity but is muted by default.
 
-## Installer and Python editions
+## Windows MSI and Python edition
 
-Use Windows x64 and Python 3.14 for the full build. Install `requirements-dev.txt` before building. On Python 3.13 and later, `python-msilib` supplies the MSI and cabinet APIs used by `Scripts/build_msi.py`. Run `python Scripts/build_msi.py` to rebuild the installer from the audited portable ZIP.
+Use Windows x64 and Python 3.14 for the Windows build. Install `requirements-dev.txt` before building. On Python 3.13 and later, `python-msilib` supplies the MSI and cabinet APIs used by `Scripts/build_msi.py`. Run `python Scripts/build_msi.py` to rebuild the installer from the audited portable ZIP.
 
 The MSI is per-user under LocalAppData/Programs/ProofQuest, with normal Installed apps removal. The welcome dialog offers **Add a Start menu shortcut**, checked by default. For unattended installs, pass `NOSHORTCUT=1` to skip it. Its stable UpgradeCode identifies this product family; ProductCode changes with the three-part VERSION, and component GUIDs derive from stable paths. Older products are removed inside the upgrade transaction before installing new files, supporting rollback. Newer installed versions block downgrades. Files use HKCU component registration; there are no elevated custom actions. The MSI deliberately omits the portable demo INI: the application creates its own settings and selects the bundled demo on first launch. INI/history are not installer-managed, so repair, upgrade and uninstall preserve them. Close the app before maintenance. A package rebuilt with the same version is a repair, not a new upgrade; increment VERSION for releases.
 
 `Scripts/build_python.py` runs independently on any supported Python platform using the standard library. It packages only the source/resource whitelist, dependencies list, license, Help, original demo and canonical source-layout INI. Its bundled README comes from `Packaging/Python-README.md`. Fixed ZIP metadata and a SHA-256 file inventory make unchanged inputs reproducible. No interpreter, native Qt binaries, private dataset or local environment enters this ZIP. Users install the pinned runtime dependency in a virtual environment. Supported wheel targets and platform testing limits are stated in the distribution README.
 
-Validation covers MSI file-table inventory against the portable ZIP, per-user installation, an older-version upgrade, repair, downgrade rejection, uninstall with user-data preservation, and a demo launch from the installed files. An extracted Python ZIP is launched separately, outside the repository, to verify resources and demo defaults. macOS/Linux execution still needs native platform testing.
+Validation covers MSI file-table inventory against the portable ZIP, per-user installation, an older-version upgrade, repair, downgrade rejection, uninstall with user-data preservation, and a demo launch from the installed files. Launch the extracted Python ZIP outside the repository to verify bundled resources and demo defaults.
 
 Installer design follows [Microsoft's installation-context guidance](https://learn.microsoft.com/en-us/windows/win32/msi/installation-context), [upgrade table](https://learn.microsoft.com/en-us/windows/win32/msi/upgrade-table), and [transaction sequencing](https://learn.microsoft.com/en-us/windows/win32/msi/removeexistingproducts-action).
 
+## Linux build and smoke tests
+
+Build the x86-64 release on Ubuntu 24.04 LTS amd64 with CPython 3.14 and `dpkg-deb`. Use the shared `python3.14` installation and its packages alongside Ubuntu's system Python. Build on the intended desktop baseline because the frozen app links to system libraries. The builder also supports a native AArch64 host; that target requires its own build and validation.
+
+```sh
+python3.14 -m pip install -r requirements-dev.txt
+QT_QPA_PLATFORM=offscreen python3.14 -m pytest Tests -q
+python3.14 Scripts/build_linux.py
+```
+
+The default outputs are `Dist/ProofQuest-linux-x86_64.tar.gz` and `Dist/ProofQuest-linux-amd64.deb`. Use `--output-dir` or `--work-dir` to change the output or intermediate directories. Both packages include the native PyInstaller bundle, Python and Qt, the public demo, Help, artwork, and notices. The tarball extracts into `ProofQuest/` with a public demo INI. The Debian package installs the runtime under `/usr/lib/proofquest` and registers an application-menu entry. `/usr/bin/proofquest` launches the runtime with `--installed`, which selects the user's XDG config and state folders. The app creates its own INI on first launch.
+
+From the repository root, extract and smoke-test the portable package. The test uses the bundled demo. `QT_QPA_PLATFORM=offscreen` allows execution without a desktop session.
+
+```sh
+mkdir -p Out/LinuxSmoke/portable
+tar -xzf Dist/ProofQuest-linux-x86_64.tar.gz -C Out/LinuxSmoke/portable
+QT_QPA_PLATFORM=offscreen Out/LinuxSmoke/portable/ProofQuest/ProofQuest \
+  --home Out/LinuxSmoke/portable-home \
+  --smoke-test Out/LinuxSmoke/portable-result.json
+```
+
+Use a clean Ubuntu 24.04 test environment to install the Debian package and exercise its launcher and data placement. The explicit XDG directories keep test state separate from ordinary user data.
+
+```sh
+sudo apt install ./Dist/ProofQuest-linux-amd64.deb
+QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME="$PWD/Out/LinuxSmoke/config" \
+  XDG_STATE_HOME="$PWD/Out/LinuxSmoke/state" \
+  proofquest --smoke-test "$PWD/Out/LinuxSmoke/debian-result.json"
+```
+
+Check that the receipt records a demo run, `config/proofquest/proofquest.ini` exists, and `state/proofquest/Logs/` contains the demo history. Check the menu entry and visual layout in a desktop session. Verify that package upgrades and `sudo apt remove proofquest` preserve the XDG data, and verify audible output separately with an audio-enabled dataset.
+
 ## Source and publication boundaries
 
-Run `Scripts/check_repository.py` before committing. Run it after rebuilding: it checks documentation links, forbidden staged paths, Windows ZIP inventory/integrity, MSI inventory/version agreement, Python ZIP source hashes, bundled-demo identity, canonical settings and executable hashes. Inspect `git diff --cached --check`, the staged inventory, and `git status` as well. Personal INI/history stay ignored in Local. Both ZIP editions contain only their canonical public-demo INI; the MSI lets the app create its settings on first launch.
+Run `python Scripts/check_repository.py` after rebuilding. It checks documentation links, tracked private paths, Windows ZIP integrity, Python ZIP source hashes, bundled-demo identity, canonical settings, and executable hashes. Use 64-bit Python on Windows to check the MSI inventory and version. The audit also checks Linux pairs present in `Dist/`. Use `--require-linux x86_64` to require the x86-64 pair, and `--dist` to select another directory containing the release packages. Both installers let the app create its INI on first launch.
+
+To audit the Linux files on their own, run `python3.14 Scripts/linux_distribution.py Dist/ProofQuest-linux-x86_64.tar.gz Dist/ProofQuest-linux-amd64.deb`. The audit checks safe archive paths and links, architecture, package and source manifests, the public-demo inventory, the portable INI, and agreement between the tarball and Debian payload.
+
+Before publication, inspect `git diff --cached --check`, the staged inventory, and `git status`. Keep every personal INI and history out of staging and release assets.
 
 Do not add a remote or push without explicit authorization. Original Proof Quest project files are distributed under the [MIT license](../LICENSE). The public ZIP includes that license alongside third-party notices. Upstream runtime components keep their own licenses and notices; see [third-party notices](../THIRD-PARTY-NOTICES.md).
 
@@ -72,10 +109,10 @@ Scoring uses attempted answers only. `normalize_result` derives scores from save
 
 The user’s standing instruction is to publish a matching GitHub Release whenever versioned distributables under `Dist/` are updated. Include this in the same task as the package update, commit and push. An explicit request for a local-only or unpublished build overrides this default. Private dataset-only changes do not require a new public application release. The release tag is `v` followed by the exact three-part `VERSION` value.
 
-1. Finish the source and documentation changes, run the relevant tests, rebuild all three packages, and run the package/privacy audit and isolated executable smoke checks. Verify that release-manifest source hashes match the current checkout.
+1. Finish the source and documentation changes, run the relevant tests, rebuild the release packages on their native platforms, and run the package/privacy audit and isolated executable smoke checks. Verify that release-manifest source hashes match the current checkout.
 2. Make a detailed release commit, verify a clean worktree, and push it to the intended branch. Create and push a version tag pointing to that exact commit. Never move an existing published tag or silently replace an older release's assets.
 3. Use [Draft a new release](https://github.com/AndersonHK/Proof-Quest/releases/new), or the official [GitHub Releases API](https://docs.github.com/en/rest/releases/releases), to create a draft for that tag. Supply a descriptive title, concise changes, installation choices, validation and material limitations. The application source archive generated by GitHub does not replace the prepared Python edition.
-4. Attach `Dist/ProofQuest-win-x64.msi`, `Dist/ProofQuest-win-x64.zip`, and `Dist/ProofQuest-python.zip`. Generate a SHA-256 checksum list in ignored `Out/` and attach it as `SHA256SUMS.txt`. Upload only these audited public files; never attach local datasets, recordings, settings, logs or raw diagnostics.
+4. Attach `Dist/ProofQuest-win-x64.msi`, `Dist/ProofQuest-win-x64.zip`, `Dist/ProofQuest-python.zip`, `Dist/ProofQuest-linux-amd64.deb`, and `Dist/ProofQuest-linux-x86_64.tar.gz` for the Windows and Linux x86-64 release. Generate a SHA-256 checksum list in ignored `Out/` and attach it as `SHA256SUMS.txt`. Upload only audited public files. Keep local datasets, recordings, settings, logs and raw diagnostics private.
 5. Verify every uploaded asset's name, size and SHA-256 against the local release files before publishing the draft. Publish a normal release as latest unless a prerelease was explicitly intended.
 6. Read back the published release and confirm its public URL, tag commit, published status, assets and hashes. Verify remote branch synchronization and a clean local worktree. Report the release link; retain the detailed publication receipt in ignored `Out/`.
 

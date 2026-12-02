@@ -8,7 +8,7 @@ import stat
 import zipfile
 from pathlib import Path
 
-from distribution import safe_relative
+from distribution import canonical_public_bytes, safe_relative
 
 ROOT = Path(__file__).resolve().parents[1]
 PYTHON_ARCHIVE = "ProofQuest-python.zip"
@@ -37,10 +37,13 @@ def source_payload(root):
                 )
             if path.is_symlink() or not path.resolve().is_relative_to(root):
                 raise ValueError("Source resource escaped the repository.")
-            payload[path.relative_to(root).as_posix()] = path.read_bytes()
+            name = path.relative_to(root).as_posix()
+            payload[name] = canonical_public_bytes(name, path.read_bytes())
     for name in SOURCE_FILES:
-        payload[name] = (root / name).read_bytes()
-    payload["README.md"] = (root / "Packaging/Python-README.md").read_bytes()
+        payload[name] = canonical_public_bytes(name, (root / name).read_bytes())
+    payload["README.md"] = canonical_public_bytes(
+        "README.md", (root / "Packaging/Python-README.md").read_bytes()
+    )
     payload["proofquest.ini"] = SOURCE_INI.encode()
     return payload
 
@@ -82,8 +85,14 @@ def inspect_python_archive(path, root=None):
                 raise ValueError(f"Missing source resource: {name}")
         if payload["proofquest.ini"].decode() != SOURCE_INI:
             raise ValueError("Source edition must select the public demo.")
-        if root is not None and payload != source_payload(root):
-            raise ValueError("Source ZIP differs from current public sources.")
+        if root is not None:
+            # Older source ZIPs can contain CRLF. Their manifest still verifies raw bytes.
+            public_payload = {
+                name: canonical_public_bytes(name, data)
+                for name, data in payload.items()
+            }
+            if public_payload != source_payload(root):
+                raise ValueError("Source ZIP differs from current public sources.")
         if archive.testzip():
             raise ValueError("Source ZIP CRC failure.")
         return manifest

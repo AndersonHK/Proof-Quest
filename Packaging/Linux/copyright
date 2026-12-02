@@ -1,0 +1,14 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: Proof Quest
+Source: https://github.com/AndersonHK/Proof-Quest
+
+Files: *
+Copyright: 2026 Anderson Klein
+License: MIT
+ See /usr/lib/proofquest/LICENSE for the license text.
+
+Files: usr/lib/proofquest/_internal/*
+Copyright: The respective upstream authors
+License: various
+ See /usr/lib/proofquest/THIRD-PARTY-NOTICES.md and
+ /usr/lib/proofquest/Licenses for the corresponding terms and sources.

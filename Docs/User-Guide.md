@@ -6,17 +6,17 @@ Fable is the fox in the header and application icon. The violet/plum/cream palet
 
 ## Install and update
 
-The Windows MSI installs for your account and offers a Start menu shortcut, checked by default. Upgrades and uninstall preserve your settings and history. The Python edition runs from source using the virtual-environment setup in its bundled README.
+The Windows MSI installs for your account and offers a Start menu shortcut, checked by default. On Linux, install the `.deb` with `sudo apt install ./ProofQuest-linux-amd64.deb`, then open **Proof Quest** from the application menu or run `proofquest`. Package upgrades and uninstall preserve your settings and history.
 
-Extract the complete distribution ZIP to a writable folder and run `ProofQuest.exe` inside its `ProofQuest` folder. The EXE, `_internal` libraries/resources, sample demo, Help content, and demo-configured `proofquest.ini` are all included. Do not run the EXE inside the ZIP or move it away from its runtime folder.
+For a portable copy, extract the complete ZIP on Windows or tarball on Linux to a writable folder. In the extracted `ProofQuest` folder, run `ProofQuest.exe` on Windows or `./ProofQuest` on Linux. Keep the executable and its `_internal` folder together. The Python edition runs from source using the virtual-environment steps in its bundled README.
 
-In the development repository, the personal installation is `Local/ProofQuest/`. Run `python Scripts/install_local.py` to install or update it from the tracked ZIP in `Dist/`. Close the local app before updating. The update preserves your INI, course selection, and history. Local files are ignored by Git; the distributable always starts with the public demo.
+On Windows, `python Scripts/install_local.py` installs or updates the repository's personal copy at `Local/ProofQuest/` from the ZIP in `Dist/`. Close the local app before updating. The update preserves your INI, course selection, and history. New installations start with the public demo.
 
 ## Choose material
 
 Click **Select new dataset** near the top right and select a `dataset.json` manifest. Its folder contains a question bank and may contain audio with word timestamps. Any subject and any number of chapters are supported. Chapter filters scroll when needed. Invalid datasets show an explanation and leave the current dataset open.
 
-The selection is remembered in `proofquest.ini` beside the executable. Keep the selected dataset files together. The bundled demo is original sample content; use an external private dataset for your coursework.
+The selection is remembered in `proofquest.ini`. Keep the selected dataset files together. Use an external private dataset for your coursework.
 
 ## Practice
 
@@ -66,6 +66,6 @@ Audio is optional. A question-only dataset remains fully usable. Word highlights
 
 Correct answers award ten XP each; finishing a run with at least one attempted question awards twenty. Each 250 XP adds a level. Abandoned runs do not affect XP or mastery accuracy.
 
-Settings are in `proofquest.ini` beside the executable. Source-code launches keep the INI at the repository root. History databases are under adjacent `Logs/`, separated by dataset ID. A dataset's ID should remain stable across revisions and different books should use different IDs.
+Windows and portable copies keep `proofquest.ini` and `Logs/` beside the executable. Source-code launches keep them at the source root. The Linux Debian package stores the INI in `$XDG_CONFIG_HOME/proofquest/` (default `~/.config/proofquest/`) and `Logs/` in `$XDG_STATE_HOME/proofquest/` (default `~/.local/state/proofquest/`). Histories are separated by dataset ID. Keep each dataset's ID stable across revisions and use a different ID for each book.
 
-If the selected dataset has moved, choose its new manifest at startup or use `ProofQuest.exe --dataset path\to\dataset.json`. No account, cloud service, or global Python installation is needed for the packaged app.
+If the selected dataset has moved, choose its new manifest at startup. You can also pass `--dataset` followed by the manifest path when launching the app from a terminal.
